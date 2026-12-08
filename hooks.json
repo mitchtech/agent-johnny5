@@ -1,0 +1,18 @@
+{
+  "agent-johnny5": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "node ./scripts/johnny5.mjs hook --agent antigravity",
+        "timeout": 5
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node ./scripts/johnny5.mjs hook --agent antigravity",
+        "timeout": 5
+      }
+    ]
+  }
+}

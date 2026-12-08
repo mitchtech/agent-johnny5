@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { copyFileSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
-import { configuration, dangerous, DEFAULTS, locations, normalize, playback, player, reserve, status, updateConfiguration } from '../scripts/johnny5.mjs';
+import { configuration, dangerous, DEFAULTS, installOptions, locations, normalize, playback, player, reserve, status, updateConfiguration } from '../scripts/johnny5.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = join(ROOT, 'scripts', 'johnny5.mjs');
@@ -16,7 +16,7 @@ function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'agent johnny5 '));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const env = { ...process.env, AGENT_JOHNNY5_CONFIG: join(root, 'config.json'), AGENT_JOHNNY5_STATE_DIR: join(root, 'state'), AGENT_JOHNNY5_MUTE: '0' };
-  delete env.AGENT_JOHNNY5_AUDIO_DIR;
+  for (const key of ["AGENT_JOHNNY5_AUDIO_DIR", "AGENT_JOHNNY5_DEFAULT_PRESET", "CLAUDE_PLUGIN_OPTION_PRESET"]) delete env[key];
   return { root, env, settings: () => configuration(env) };
 }
 
@@ -410,4 +410,102 @@ test('every configured clip ships as audio and the catalog matches the provenanc
   const used = [...Object.values(DEFAULTS.events).flatMap(rule => [...rule.clips, ...(rule.changeClips || []), ...(rule.dangerClips || [])]), ...DEFAULTS.easterEgg.clips];
   for (const clip of used) assert.ok(clips.includes(clip), clip);
   for (const clip of clips) assert.ok(readFileSync(join(ROOT, 'audio', `${clip}.wav`)).subarray(0, 4).toString() === 'RIFF', clip);
+});
+
+test('newer Claude and Codex events map to their own cues on the host that sends them', () => {
+  for (const [payload, expected] of [
+    [{ hook_event_name: 'Notification', notification_type: 'agent_completed' }, 'agent_completed'],
+    [{ hook_event_name: 'PermissionDenied', tool_name: 'Bash', reason: 'classifier' }, 'permission_denied'],
+    [{ hook_event_name: 'TaskCompleted', task_id: '1', task_subject: 'private subject' }, 'task_completed'],
+    [{ hook_event_name: 'TeammateIdle', teammate_name: 'reviewer' }, 'teammate_idle'],
+  ]) {
+    assert.equal(normalize(payload, 'claude').event, expected);
+    assert.equal(normalize(payload, 'codex'), null);
+  }
+  assert.equal(normalize({ hook_event_name: 'Notification', notification_type: 'quota_auto_resume_fired' }, 'claude').event, 'quota_resumed');
+  assert.equal(normalize({ hook_event_name: 'Interrupt', turn_id: 't' }, 'codex').event, 'interrupted');
+  assert.equal(normalize({ hook_event_name: 'Interrupt' }, 'claude'), null);
+  for (const native of ['PreModelRequest', 'PostModelRequest', 'PostCompact', 'SubagentStop']) assert.equal(normalize({ hook_event_name: native, status: 'failed' }, 'codex'), null);
+  for (const event of ['agent_completed', 'quota_resumed', 'permission_denied']) assert.equal(DEFAULTS.events[event].enabled, true, event);
+  for (const event of ['task_completed', 'teammate_idle', 'interrupted']) assert.equal(DEFAULTS.events[event].enabled, false, event);
+});
+
+test('Antigravity SessionStart and Stop map by termination reason, ignoring continuations', () => {
+  const stop = terminationReason => normalize({ hookEventName: 'Stop', conversationId: 'c', terminationReason, fullyIdle: true }, 'antigravity');
+  assert.equal(normalize({ hookEventName: 'SessionStart', conversationId: 'c' }, 'antigravity').event, 'session_started');
+  assert.equal(normalize({ hookEventName: 'SessionStart', conversationId: 'c' }, 'antigravity').session, 'c');
+  for (const reason of ['NO_TOOL_CALL', 'MAX_INVOCATIONS', 'TERMINAL_STEP_TYPE', undefined]) assert.equal(stop(reason).event, 'turn_completed');
+  assert.equal(stop('ERROR').event, 'error');
+  assert.equal(stop('USER_CANCELED').event, 'interrupted');
+  assert.equal(stop('MAX_TOKEN_BUDGET_EXCEEDED').event, 'error');
+  for (const payload of [{ hookEventName: 'Stop', continuationActive: true }, { hookEventName: 'PreToolUse' }, { hookEventName: 'PostToolUse', error: 'x' }, { hookEventName: 'PreInvocation' }, { hook_event_name: 'Stop' }]) {
+    assert.equal(normalize(payload, 'antigravity'), null);
+  }
+});
+
+test('Antigravity hooks run from the plugin root and always return neutral JSON', t => {
+  const f = fixture(t);
+  const pluginRoot = join(f.root, "Plugin's $folder (agy)");
+  mkdirSync(join(pluginRoot, 'scripts'), { recursive: true });
+  for (const name of readdirSync(join(ROOT, 'scripts')).filter(name => name.endsWith('.mjs'))) copyFileSync(join(ROOT, 'scripts', name), join(pluginRoot, 'scripts', name));
+  const groups = Object.values(json('hooks.json'));
+  assert.equal(groups.length, 1);
+  assert.deepEqual(Object.keys(groups[0]).sort(), ['SessionStart', 'Stop']);
+  for (const [event, handlers] of Object.entries(groups[0])) {
+    assert.equal(handlers.length, 1);
+    for (const input of [JSON.stringify({ hookEventName: event, conversationId: 'c', terminationReason: 'NO_TOOL_CALL' }), 'bad json']) {
+      const result = spawnSync(handlers[0].command, { cwd: pluginRoot, shell: true, env: { ...f.env, AGENT_JOHNNY5_MUTE: '1' }, input, encoding: 'utf8', timeout: 3000 });
+      assert.equal(result.status, 0, result.stderr);
+      assert.deepEqual(JSON.parse(result.stdout), {});
+      assert.equal(result.stderr, '');
+    }
+  }
+});
+
+test('install-time options sit between defaults and saved preferences', t => {
+  const f = fixture(t);
+  assert.deepEqual(installOptions(f.env), {});
+  assert.throws(() => configuration({ ...f.env, AGENT_JOHNNY5_DEFAULT_PRESET: 'loud' }), /preset/);
+  const claude = { ...f.env, CLAUDE_PLUGIN_OPTION_PRESET: 'attention' };
+  let { config } = configuration(claude);
+  assert.equal(config.events.prompt_submitted.enabled, false);
+  assert.equal(config.events.agent_completed.enabled, true);
+  updateConfiguration('preset', 'default', claude);
+  ({ config } = configuration(claude));
+  assert.equal(config.events.prompt_submitted.enabled, true);
+  const shown = spawnSync(process.execPath, [SCRIPT, 'status'], { env: claude, encoding: 'utf8', timeout: 3000 });
+  assert.match(shown.stdout, /Install options: preset attention \(saved preferences take precedence\)/);
+  assert.deepEqual(status(claude).installOptions, { preset: 'attention' });
+});
+
+test('host manifests expose install options, themes, and Antigravity metadata consistently', () => {
+  const version = json('package.json').version;
+  const claude = json('.claude-plugin/plugin.json');
+  const antigravity = json('.antigravity-plugin/plugin.json');
+  assert.equal(antigravity.version, version);
+  assert.equal(antigravity.name, json('plugin.json').name);
+  assert.ok(!Object.hasOwn(antigravity, 'hooks'));
+  assert.ok(existsSync(join(ROOT, antigravity.logo)));
+  const catalog = JSON.parse(spawnSync(process.execPath, [SCRIPT, 'list', '--json'], { encoding: 'utf8', timeout: 3000 }).stdout);
+  assert.deepEqual(claude.userConfig.preset.options, catalog.presets);
+  for (const option of Object.values(claude.userConfig)) assert.ok(option.options.includes(option.default));
+  assert.deepEqual(json('gemini-extension.json').settings.map(setting => setting.envVar), ['AGENT_JOHNNY5_DEFAULT_PRESET']);
+  for (const theme of json('gemini-extension.json').themes) assert.equal(theme.type, 'custom');
+  for (const name of readdirSync(join(ROOT, 'themes'))) {
+    const theme = json(`themes/${name}`);
+    assert.ok(['dark', 'light'].includes(theme.base));
+    for (const color of Object.values(theme.overrides)) assert.match(color, /^#[0-9a-f]{6}$/i);
+  }
+  const codex = json('plugin.json').extensions['com.openai'].interface;
+  for (const key of ['logo', 'composerIcon']) assert.ok(existsSync(join(ROOT, codex[key])), key);
+});
+
+test('subagent starts and tool failures map like the sibling projects and stay off by default', () => {
+  for (const agent of ['claude', 'codex']) assert.equal(normalize({ hook_event_name: 'SubagentStart', agent_id: 'child', agent_type: 'Explore' }, agent).event, 'subagent_started');
+  assert.equal(normalize({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', error: 'Exit code 1' }, 'claude').event, 'tool_failed');
+  assert.equal(normalize({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash', is_interrupt: true }, 'claude'), null);
+  assert.equal(normalize({ hook_event_name: 'PostToolUseFailure', tool_name: 'Bash' }, 'codex'), null);
+  for (const event of ['tool_failed', 'subagent_started']) assert.equal(DEFAULTS.events[event].enabled, false, event);
+  assert.ok(json('hooks/claude.json').hooks.PostToolUseFailure && json('hooks/claude.json').hooks.SubagentStart && json('hooks/codex.json').hooks.SubagentStart);
+  assert.ok(!json('hooks/codex.json').hooks.PostToolUseFailure);
 });

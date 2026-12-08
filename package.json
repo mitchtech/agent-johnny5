@@ -1,6 +1,6 @@
 {
   "name": "agent-johnny5",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "description": "Johnny 5 sound notifications for coding agents and an independent Codex pet: Need input!",
   "type": "module",
   "bin": {
@@ -24,8 +24,11 @@
     "pets",
     "plugin.json",
     ".claude-plugin",
+    ".antigravity-plugin",
     ".agents/plugins",
     "hooks",
+    "themes",
+    "hooks.json",
     "docs",
     "CHANGELOG.md",
     "assets/previews/icon.png",
@@ -65,6 +68,7 @@
     "gemini-cli-extension",
     "codex-pet",
     "custom-pets",
-    "sprite-animation"
+    "sprite-animation",
+    "antigravity"
   ]
 }

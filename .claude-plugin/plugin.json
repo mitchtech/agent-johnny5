@@ -1,6 +1,7 @@
 {
   "name": "johnny5",
-  "version": "0.2.2",
+  "displayName": "Agent Johnny 5",
+  "version": "0.3.0",
   "description": "Johnny 5 sound notifications for coding agents: Need input!",
   "icon": "./assets/previews/icon.png",
   "author": {
@@ -11,5 +12,17 @@
   "homepage": "https://mitchtech.github.io/agent-johnny5/",
   "repository": "https://github.com/mitchtech/agent-johnny5",
   "license": "MIT",
-  "hooks": "./hooks/claude.json"
+  "hooks": "./hooks/claude.json",
+  "userConfig": {
+    "preset": {
+      "type": "string",
+      "title": "Sound preset",
+      "description": "default plays the standard cues; attention keeps only the cues that need you (approvals, questions, idle, background completion, and usage resuming). A preset saved with agent-johnny5 preset takes precedence.",
+      "options": [
+        "default",
+        "attention"
+      ],
+      "default": "default"
+    }
+  }
 }

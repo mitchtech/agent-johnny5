@@ -6,24 +6,50 @@ are required beyond Node.js 22 or newer.
 
 ## Event coverage
 
-| Shared event | Claude Code | Codex | Gemini CLI | Generic interface |
-|---|---|---|---|---|
-| Session started | `SessionStart`: startup, resume, clear | Same | `SessionStart` | `play session_started` |
-| Prompt submitted | `UserPromptSubmit` | Same | `BeforeAgent` | `play prompt_submitted` |
-| Approval required | `PermissionRequest`, delayed `Notification.permission_prompt` fallback | `PermissionRequest` | `Notification.ToolPermission` | `play approval_required` |
-| Input required | `Notification`: elicitation_dialog, elicitation_url_dialog, agent_needs_input | No native mapping in this release | No native mapping | `play input_required` |
-| Ready for input | `Notification.idle_prompt` | No native mapping | No native mapping | `play ready_for_input` |
-| Turn completed | `Stop`, optional | `Stop`, optional | `AfterAgent`, optional | `play turn_completed` |
-| Error | `StopFailure`, optional | No native mapping in this release | No native mapping | `play error` |
-| Context compacting | `PreCompact`, optional | `PreCompact`, optional | `PreCompress`, optional | `play context_compacting` |
-| Session ended | `SessionEnd`, optional | `SessionEnd`, optional | `SessionEnd`, optional | `play session_ended` |
+| Shared event | Claude Code | Codex | Gemini CLI | Antigravity CLI | Generic interface |
+|---|---|---|---|---|---|
+| Session started | `SessionStart`: startup, resume, clear | Same | `SessionStart` | `SessionStart` | `play session_started` |
+| Prompt submitted | `UserPromptSubmit` | Same | `BeforeAgent` | Not registered | `play prompt_submitted` |
+| Approval required | `PermissionRequest`, delayed `Notification.permission_prompt` fallback | `PermissionRequest` | `Notification.ToolPermission` | No native mapping | `play approval_required` |
+| Input required | `Notification`: elicitation_dialog, elicitation_url_dialog, agent_needs_input | No native mapping in this release | No native mapping | No native mapping | `play input_required` |
+| Ready for input | `Notification.idle_prompt` | No native mapping | No native mapping | No native mapping | `play ready_for_input` |
+| Turn completed | `Stop`, optional | `Stop`, optional | `AfterAgent`, optional | `Stop`, any other `terminationReason` | `play turn_completed` |
+| Error | `StopFailure`, optional | No native mapping in this release | No native mapping | `Stop`: ERROR or MAX_TOKEN_BUDGET_EXCEEDED, optional | `play error` |
+| Tool failed | `PostToolUseFailure` (not interrupts), optional | No native mapping | Not registered | Not registered | `play tool_failed` |
+| Subagent started | `SubagentStart`, optional | `SubagentStart`, optional | No native mapping | No native mapping | `play subagent_started` |
+| Background agent completed | `Notification.agent_completed` | No native mapping | No native mapping | No native mapping | `play agent_completed` |
+| Usage resumed | `Notification.quota_auto_resume_fired` | No native mapping | No native mapping | No native mapping | `play quota_resumed` |
+| Permission denied | `PermissionDenied` (auto mode) | No native mapping | No native mapping | No native mapping | `play permission_denied` |
+| Task completed | `TaskCompleted`, optional | No native mapping | No native mapping | No native mapping | `play task_completed` |
+| Teammate idle | `TeammateIdle`, optional | No native mapping | No native mapping | No native mapping | `play teammate_idle` |
+| Interrupted | No native mapping | `Interrupt`, optional | No native mapping | `Stop`: USER_CANCELED, optional | `play interrupted` |
+| Context compacting | `PreCompact`, optional | `PreCompact`, optional | `PreCompress`, optional | No native mapping | `play context_compacting` |
+| Session ended | `SessionEnd`, optional | `SessionEnd`, optional | `SessionEnd`, optional | No native mapping | `play session_ended` |
 
-The current Codex hook documentation does not list Claude's `Notification` or
-`StopFailure` events. Codex CLI 0.160.0 recognizes `PreCompact` and
-`SessionEnd`; older releases ignore those registrations. Agent Johnny 5 does not infer questions from assistant prose
-or inspect transcripts. Other agents can map their own notifications to the
-generic interface. Gemini CLI has a separately packaged native extension;
-OpenCode uses the generic interface in this release.
+Codex documents `PreModelRequest` and `PostModelRequest`, but they run for every
+model request attempt, retries included, and report errors as free text with
+no usage type. They cannot tell a usage limit from a transient failure, so they
+are not registered; Codex has no typed usage or output-limit event. Codex
+`Interrupt` runs when you interrupt an active main-thread turn and has a 1 to 3
+second timeout, so its registration uses 2 seconds. Codex adds plain-text
+`SubagentStart` stdout to the subagent's context, so that hook prints nothing at
+all. Agent Johnny 5 does not infer questions from assistant prose or inspect
+transcripts. Other agents can map their own notifications to the generic
+interface. Gemini CLI has a separately packaged native extension; OpenCode uses
+the generic interface in this release.
+
+Antigravity CLI hooks are `SessionStart`, `PreToolUse`, `PostToolUse`,
+`PreInvocation`, `PostInvocation`, and `Stop`. The tool and invocation events
+run for every tool or model call, so only `SessionStart` and `Stop` are
+registered. `Stop` payloads with `continuationActive` (a continuation started by
+another Stop hook) are ignored. See [Antigravity integration](antigravity.md).
+
+Claude Code's `agent_completed` notification fires when a background session
+finishes or fails while agent view is open. `PermissionDenied` fires only when
+the auto mode classifier denies a call, not for a denial in the permission
+dialog. `TaskCompleted` and `TeammateIdle` come from task lists and agent teams
+and are off by default; their hooks return no decision, so they never keep a
+task open or a teammate working.
 
 Shell/file-change approval cues recognize `Bash`, `PowerShell`, `Write`, `Edit`,
 `NotebookEdit`, Codex's `apply_patch`, and Gemini's `run_shell_command`,
@@ -58,6 +84,8 @@ replay the greeting; the optional `context_compacting` cue covers compaction.
 - The source package has no default `hooks/hooks.json`, avoiding double discovery. Only the generated Gemini extension contains that filename.
 - Gemini substitutes `${extensionPath}` into a hook environment variable and the bootstrap reads it as data. See [Gemini packaging](gemini.md).
 - Claude's exec-form arguments preserve paths with spaces and shell metacharacters.
+- Antigravity loads `.antigravity-plugin/plugin.json`, which takes precedence over the root Codex manifest, and the root `hooks.json`. Its commands run with the plugin root as the working directory, so they use a relative script path. Claude Code, Codex, and Gemini CLI do not read a root `hooks.json`.
+- Claude Code reads `userConfig` (preset, exported as `CLAUDE_PLUGIN_OPTION_*`) and the color themes in `themes/`. Gemini reads the same choices from `settings` and the themes from `gemini-extension.json`. Antigravity and Codex have no equivalent, so they use saved preferences.
 - Codex's Node bootstrap reads `PLUGIN_ROOT` from the environment, so plugin paths remain data rather than shell source on all operating systems.
 - Hook handlers return promptly and launch a detached, output-free playback worker.
 - Codex requires hook trust review. Agent Johnny 5 never supplies allow/deny decisions.
@@ -94,6 +122,7 @@ activity and animation.
 |---|---|---|
 | Claude Code | Native hooks | No integration provided |
 | Gemini CLI | Native extension | No integration provided |
+| Antigravity CLI | Native plugin, no approval cues | No integration provided |
 | Codex desktop | With trusted hooks | Custom pet picker |
 | Codex CLI | Native hooks | Graphics-capable terminal required (iTerm2 3.6+, Kitty, or Sixel; not in tmux or Zellij) |
 | Codex IDE extension | Depends on host hook support | No picker or overlay |
@@ -109,21 +138,27 @@ independently recorded. See [pets](pets.md).
 
 ## Validation and support baseline
 
-The baseline inherits Agent Navi's: Claude Code 2.1.289 and Codex CLI 0.160.0. Gemini hook
-environment fields were checked against its released v0.62.0 source.
+Event names and payload fields were checked against Claude Code 2.1.339 and
+Codex CLI 0.172.0, the versions installed when this release was built, and
+their hook references. Gemini and Antigravity hook fields follow their hook
+references; neither CLI was installed for this release, and Codex
+`Interrupt` and Antigravity payloads are covered by fixtures only.
 Payload fixture tests cover the documented event contracts. CI runs the shared
 runtime on Node 22/24 across macOS, Linux, and Windows, with simulated players.
 Physical speaker playback and desktop PATH/trust configuration still depend
 on each user's environment. Passing fixtures is not a claim of live end-to-end
 testing on every OS and agent surface.
 
-Sources checked October 4, 2026, for Agent Navi; Codex event names rechecked against the 0.160.0 binary on October 19, 2026:
+Sources checked December 8, 2026, for Agent Navi; Codex event names rechecked against the 0.160.0 binary on October 19, 2026:
 
 - [Gemini hook reference](https://geminicli.com/docs/hooks/reference/)
 - [Gemini extension releases](https://geminicli.com/docs/extensions/releasing/)
 - [Claude hook reference](https://code.claude.com/docs/en/hooks)
 - [Claude plugin manifest reference](https://code.claude.com/docs/en/plugins-reference)
 - [Codex hook reference](https://learn.chatgpt.com/docs/hooks)
+- [Antigravity hook reference](https://antigravity.google/docs/hooks)
+- [Antigravity plugin packaging](https://antigravity.google/docs/build-plugins)
+- [Gemini CLI themes](https://geminicli.com/docs/cli/themes/)
 - [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins)
 - [OpenAI public submission limitations](https://developers.openai.com/plugins/deploy/submission)
 

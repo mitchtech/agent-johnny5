@@ -1,0 +1,5 @@
+interface:
+  display_name: "Johnny 5 Control"
+  short_description: "Inspect and mute Agent Johnny 5 sounds"
+  brand_color: "#F5B400"
+  default_prompt: "Show my Agent Johnny 5 sound status"

@@ -24,7 +24,7 @@ let raf = 0;
 const ROWS = { idle: [0, 6], 'moving-right': [1, 8], 'moving-left': [2, 8], waving: [3, 4], jumping: [4, 5], failure: [5, 8], waiting: [6, 6], working: [7, 6], review: [8, 6] };
 const LABELS = { idle: 'idle', working: 'working', waiting: 'waiting for input', review: 'reviewing', failure: 'blocked', 'moving-right': 'moving right', 'moving-left': 'moving left', waving: 'waving', jumping: 'jumping' };
 // The hero robot reacts to whichever line plays on the scope.
-const REACTIONS = { session_started: 'waving', prompt_submitted: 'working', approval_required: 'waiting', 'approval_required · shell or edit': 'review', 'approval_required · destructive': 'failure', input_required: 'waiting', ready_for_input: 'jumping', turn_completed: 'jumping', error: 'failure', context_compacting: 'working', session_ended: 'waving', 'easter-egg': 'jumping' };
+const REACTIONS = { session_started: 'waving', prompt_submitted: 'working', approval_required: 'waiting', 'approval_required · shell or edit': 'review', 'approval_required · destructive': 'failure', input_required: 'waiting', ready_for_input: 'jumping', turn_completed: 'jumping', error: 'failure', context_compacting: 'working', session_ended: 'waving', tool_failed: 'failure', subagent_started: 'waving', agent_completed: 'jumping', quota_resumed: 'waving', permission_denied: 'failure', task_completed: 'jumping', teammate_idle: 'waiting', interrupted: 'waiting', 'easter-egg': 'jumping' };
 const pets = [...document.querySelectorAll('[data-pet]')].map(element => ({ element, state: element.dataset.pet, frame: 0 }));
 const heroPet = pets.find(pet => pet.element.closest('.hero-pet'));
 const stagePet = pets.find(pet => pet.element.id === 'pet-sprite');

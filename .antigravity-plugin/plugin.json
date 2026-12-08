@@ -1,0 +1,23 @@
+{
+  "name": "johnny5",
+  "displayName": "Agent Johnny 5",
+  "description": "Johnny 5 sound notifications for coding agents: Need input!",
+  "version": "0.3.0",
+  "logo": "assets/previews/icon.png",
+  "author": {
+    "name": "Michael J. Mitchell",
+    "email": "michael@mitchtech.net",
+    "url": "https://github.com/mitchtech"
+  },
+  "homepage": "https://mitchtech.github.io/agent-johnny5/",
+  "repository": "https://github.com/mitchtech/agent-johnny5",
+  "license": "MIT",
+  "keywords": [
+    "audio",
+    "notifications",
+    "coding-agents",
+    "johnny-5",
+    "short-circuit",
+    "robot"
+  ]
+}

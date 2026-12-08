@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Johnny 5 sound notifications for Claude Code, Codex, and Gemini CLI, plus an independent Codex pet. Hear every clip, drive the robot's animations, and install in two commands.">
+  <meta name="description" content="Johnny 5 sound notifications for Claude Code, Codex, Gemini CLI, and Antigravity CLI, plus an independent Codex pet. Hear every clip, drive the robot's animations, and install in two commands.">
   <meta name="theme-color" content="#111417">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Agent Johnny 5 - Need input!">
-  <meta property="og:description" content="Your coding agent says Need input! when it needs you. Short Circuit sound cues for Claude Code, Codex, and Gemini CLI, and a native Codex pet.">
+  <meta property="og:description" content="Your coding agent says Need input! when it needs you. Short Circuit sound cues for Claude Code, Codex, Gemini CLI, and Antigravity CLI, and a native Codex pet.">
   <meta property="og:url" content="https://mitchtech.github.io/agent-johnny5/">
   <meta property="og:image" content="https://mitchtech.github.io/agent-johnny5/previews/social.png">
   <meta property="og:image:width" content="1200">
@@ -30,7 +30,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Agent Johnny 5",
-    "description": "Johnny 5 sound notifications for Claude Code, Codex, and Gemini CLI, and an independent Codex pet with nine animations and sixteen look directions.",
+    "description": "Johnny 5 sound notifications for Claude Code, Codex, Gemini CLI, and Antigravity CLI, and an independent Codex pet with nine animations and sixteen look directions.",
     "url": "https://mitchtech.github.io/agent-johnny5/",
     "image": "https://mitchtech.github.io/agent-johnny5/previews/social.png",
     "applicationCategory": "DeveloperApplication",
@@ -56,7 +56,7 @@
         <p class="eyebrow"><span class="led" aria-hidden="true"></span>Field unit No.&nbsp;5 · sound cues and a Codex pet</p>
         <h1 id="title">Need <em>input.</em></h1>
         <p class="intro">Your coding agent, with a robot's sense of urgency.</p>
-        <p class="description">Agent Johnny 5 plays lines from <i>Short Circuit</i> when Claude Code, Codex, or Gemini CLI needs you: an approval waiting, a question asked, a turn finished. And it yells "No disassemble!" when that approval is for <code class="nowrap">rm -rf</code>. The robot himself is a Codex pet that installs on its own.</p>
+        <p class="description">Agent Johnny 5 plays lines from <i>Short Circuit</i> when Claude Code, Codex, Gemini CLI, or Antigravity CLI needs you: an approval waiting, a question asked, a turn finished. And it yells "No disassemble!" when that approval is for <code class="nowrap">rm -rf</code>. The robot himself is a Codex pet that installs on its own.</p>
         <div class="actions"><a class="button primary" href="#install">Install in two commands <span aria-hidden="true">↓</span></a><a class="button secondary" href="#pet">Meet the pet</a><a class="text-link" href="https://github.com/mitchtech/agent-johnny5/releases/tag/v__VERSION__">What's new in v__VERSION__</a></div>
         <p class="fineprint">Local. No telemetry. Never approves or blocks anything.</p>
       </div>
@@ -73,7 +73,7 @@
       </figure>
     </section>
 
-    <div class="platform-strip"><div class="wrap"><span>Native hooks for</span><strong>Claude Code</strong><strong>Codex</strong><strong>Gemini CLI</strong><span>plus</span><strong>Your own agent</strong><i class="divider" aria-hidden="true"></i><span>Native pet for</span><strong>Codex</strong><span class="os">macOS · Linux · Windows</span></div></div>
+    <div class="platform-strip"><div class="wrap"><span>Native hooks for</span><strong>Claude Code</strong><strong>Codex</strong><strong>Gemini CLI</strong><strong>Antigravity CLI</strong><span>plus</span><strong>Your own agent</strong><i class="divider" aria-hidden="true"></i><span>Native pet for</span><strong>Codex</strong><span class="os">macOS · Linux · Windows</span></div></div>
 
     <section class="wrap listen-section" id="listen" aria-labelledby="listen-title">
       <div class="section-heading"><p class="eyebrow">Event map</p><h2 id="listen-title">Every cue, <em>wired to an event.</em></h2><p>Twenty lines, each tied to something your agent does. Click a line to hear it on the scope. Your browser stays quiet until you do.</p></div>
@@ -88,6 +88,14 @@
         <div class="patch-row" role="row"><code role="cell">error</code><span role="cell">Claude Code stops on an API error</span><span class="chips" role="cell"><button class="chip" data-clip="malfunction" data-line="Malfunction" data-event="error" data-length="1.14">Malfunction</button><button class="chip" data-clip="error" data-line="Error" data-event="error" data-length="0.65">Error</button><button class="chip" data-clip="uh-oh" data-line="Uh oh" data-event="error" data-length="1.13">Uh oh</button></span><span role="cell" class="state">Off</span></div>
         <div class="patch-row" role="row"><code role="cell">context_compacting</code><span role="cell">Context is about to be compacted</span><span class="chips" role="cell"><button class="chip" data-clip="reassemble" data-line="Reassemble" data-event="context_compacting" data-length="1.40">Reassemble</button></span><span role="cell" class="state">Off</span></div>
         <div class="patch-row" role="row"><code role="cell">session_ended</code><span role="cell">A session ends</span><span class="chips" role="cell"><button class="chip" data-clip="times-up" data-line="Time's up" data-event="session_ended" data-length="0.70">Time's up</button></span><span role="cell" class="state">Off</span></div>
+        <div class="patch-row" role="row"><code role="cell">tool_failed</code><span role="cell">A tool call fails in Claude Code</span><span class="chips" role="cell"><button class="chip" data-clip="uh-oh" data-line="Uh oh" data-event="tool_failed" data-length="1.13">Uh oh</button></span><span role="cell" class="state">Off</span></div>
+        <div class="patch-row" role="row"><code role="cell">subagent_started</code><span role="cell">A subagent starts work</span><span class="chips" role="cell"><button class="chip" data-clip="hi" data-line="Hi" data-event="subagent_started" data-length="0.60">Hi</button></span><span role="cell" class="state">Off</span></div>
+        <div class="patch-row" role="row"><code role="cell">agent_completed</code><span role="cell">A Claude Code background session finishes</span><span class="chips" role="cell"><button class="chip" data-clip="excellent" data-line="Excellent" data-event="agent_completed" data-length="0.69">Excellent</button></span><span role="cell" class="state on">On</span></div>
+        <div class="patch-row" role="row"><code role="cell">quota_resumed</code><span role="cell">A usage-limited task resumes</span><span class="chips" role="cell"><button class="chip" data-clip="alive" data-line="Number five is alive!" data-event="quota_resumed" data-length="5.32">Number five is alive!</button></span><span role="cell" class="state on">On</span></div>
+        <div class="patch-row" role="row"><code role="cell">permission_denied</code><span role="cell">Auto mode denies a tool call</span><span class="chips" role="cell"><button class="chip" data-clip="malfunction" data-line="Malfunction" data-event="permission_denied" data-length="1.14">Malfunction</button></span><span role="cell" class="state on">On</span></div>
+        <div class="patch-row" role="row"><code role="cell">task_completed</code><span role="cell">An agent checks off a task</span><span class="chips" role="cell"><button class="chip" data-clip="pretty-good" data-line="Pretty good" data-event="task_completed" data-length="1.07">Pretty good</button></span><span role="cell" class="state">Off</span></div>
+        <div class="patch-row" role="row"><code role="cell">teammate_idle</code><span role="cell">An agent-team teammate goes idle</span><span class="chips" role="cell"><button class="chip" data-clip="more-input" data-line="More input" data-event="teammate_idle" data-length="1.12">More input</button></span><span role="cell" class="state">Off</span></div>
+        <div class="patch-row" role="row"><code role="cell">interrupted</code><span role="cell">You interrupt a turn</span><span class="chips" role="cell"><button class="chip" data-clip="times-up" data-line="Time's up" data-event="interrupted" data-length="0.70">Time's up</button></span><span role="cell" class="state">Off</span></div>
         <div class="patch-row egg" role="row"><code role="cell">easter-egg</code><span role="cell">Rarely replaces a session, prompt, ready, or completion cue</span><span class="chips" role="cell"><button class="chip" data-clip="laser-lips" data-line="Hey, laser lips! Your mama was a snow blower!" data-event="easter-egg" data-length="3.97">Hey, laser lips…</button><button class="chip" data-clip="nice-software" data-line="Nice software" data-event="easter-egg" data-length="1.74">Nice software</button><button class="chip" data-clip="attractive" data-line="Attractive" data-event="easter-egg" data-length="0.97">Attractive</button></span><span role="cell" class="state on">2%</span></div>
       </div>
       <p id="audio-status" class="fineprint" role="status" aria-live="polite">*Event coverage depends on your agent. Off events turn on with <code>agent-johnny5 unmute EVENT</code>.</p>
@@ -140,6 +148,7 @@ claude plugin install johnny5@agent-johnny5</code></pre></div>
         <div class="command"><div class="command-head"><h3>Codex</h3><button class="copy" data-copy="codex-command" aria-label="Copy Codex commands">Copy</button></div><pre id="codex-command"><code>codex plugin marketplace add mitchtech/agent-johnny5
 codex plugin add johnny5@agent-johnny5</code></pre></div>
         <div class="command"><div class="command-head"><h3>Gemini CLI</h3><button class="copy" data-copy="gemini-command" aria-label="Copy Gemini CLI command">Copy</button></div><pre id="gemini-command"><code>gemini extensions install https://github.com/mitchtech/agent-johnny5</code></pre></div>
+        <div class="command"><div class="command-head"><h3>Antigravity CLI</h3><button class="copy" data-copy="agy-command" aria-label="Copy Antigravity CLI command">Copy</button></div><pre id="agy-command"><code>agy plugin install https://github.com/mitchtech/agent-johnny5</code></pre></div>
       </div>
       <p class="fineprint">Review and trust the sound hooks in Codex's hook settings. Running another Agent plugin too (Navi, Warcraft, Rocky, Star Wars, or StarCraft)? Enable one per host so they do not talk over each other. <a href="https://github.com/mitchtech/agent-johnny5/blob/main/README.md#other-agents">Other agents use the standalone event interface.</a></p>
       <div class="install-extra">
@@ -156,10 +165,11 @@ agent-johnny5 unmute all</code></pre><button class="copy" data-copy="control-com
     <section class="wrap compatibility" aria-labelledby="compatibility-title">
       <div class="compatibility-copy"><p class="eyebrow">Compatibility</p><h2 id="compatibility-title">Where it <em>plays.</em></h2><p>Sounds play on the machine that runs the hook, across agents and operating systems. Native pet support follows the host.</p><a class="text-link" href="https://github.com/mitchtech/agent-johnny5/blob/main/docs/compatibility.md">Full compatibility guide <span aria-hidden="true">↗</span></a></div>
       <div class="table-scroll" tabindex="0" role="region" aria-labelledby="compatibility-title"><table><caption class="visually-hidden">Sound and native pet support by environment</caption><thead><tr><th scope="col">Environment</th><th scope="col">Sounds</th><th scope="col">Events</th><th scope="col">Native pet</th></tr></thead><tbody>
-        <tr><th scope="row">Claude Code</th><td class="yes">Native hooks</td><td>All 9</td><td class="no">Unavailable</td></tr>
-        <tr><th scope="row">Codex desktop</th><td class="yes">Trusted hooks</td><td>Session, prompt, approval, completion, compaction, end</td><td class="yes">Host pet picker</td></tr>
+        <tr><th scope="row">Claude Code</th><td class="yes">Native hooks</td><td>All 17</td><td class="no">Unavailable</td></tr>
+        <tr><th scope="row">Codex desktop</th><td class="yes">Trusted hooks</td><td>Session, prompt, approval, completion, subagent, interrupt, compaction, end</td><td class="yes">Host pet picker</td></tr>
         <tr><th scope="row">Codex CLI</th><td class="yes">Trusted hooks</td><td>Same as desktop</td><td class="some">Graphics terminal<span aria-hidden="true">*</span></td></tr>
         <tr><th scope="row">Gemini CLI</th><td class="yes">Native extension</td><td>Session, prompt, approval, completion, compaction, end</td><td class="no">Unavailable</td></tr>
+        <tr><th scope="row">Antigravity CLI</th><td class="some">Native plugin</td><td>Session, completion, error, interrupt</td><td class="no">Unavailable</td></tr>
         <tr><th scope="row">Other agents / scripts</th><td class="some">Event interface</td><td>Whatever you call</td><td class="some">Host dependent</td></tr>
         <tr><th scope="row">SSH, containers, WSL</th><td class="some">Local audio needed</td><td>Same as the host</td><td class="some">Host dependent</td></tr>
       </tbody></table><p class="fineprint">*iTerm2 3.6+, Kitty graphics, or Sixel. No terminal pets inside tmux or Zellij. Local pets do not sync to ChatGPT web.</p></div>

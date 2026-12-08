@@ -66,6 +66,28 @@
           }
         ]
       }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'scripts','johnny5.mjs')).href).then(m=>m.main(['hook','--agent','codex'])).then(c=>{process.exitCode=c}).catch(()=>{})\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Interrupt": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node -e \"import(require('node:url').pathToFileURL(require('node:path').join(process.env.PLUGIN_ROOT,'scripts','johnny5.mjs')).href).then(m=>m.main(['hook','--agent','codex'])).then(c=>{process.exitCode=c}).catch(()=>{})\"",
+            "timeout": 2
+          }
+        ]
+      }
     ]
   }
 }

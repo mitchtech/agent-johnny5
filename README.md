@@ -42,7 +42,7 @@
 </table>
 
 Johnny 5 sound notifications for coding agents and an **independent Codex pet**.
-Native sound integrations for **Claude Code**, **Codex**, and **Gemini CLI**, plus
+Native sound integrations for **Claude Code**, **Codex**, **Gemini CLI**, and **Antigravity CLI**, plus
 a small event interface for other agents and scripts. One shared player supports
 macOS, Linux, and Windows. The pet uses the host's native animation and activity states.
 
@@ -84,7 +84,11 @@ claude plugin install johnny5@agent-johnny5
 ```
 
 Inside a Claude Code session, the same steps are `/plugin marketplace add` and
-`/plugin install`.
+`/plugin install`. Installing from `/plugin` asks for a sound preset; change it
+later with `/plugin configure johnny5@agent-johnny5`. The `claude plugin install`
+command does not prompt; add `--config preset=attention` to choose. This choice
+needs Claude Code 2.1.271 or newer. The plugin also adds the **Johnny 5 Dark**
+and **Johnny 5 Light** color themes to `/theme`.
 
 ### Codex
 
@@ -115,7 +119,20 @@ gemini extensions link ./dist/gemini
 The repository root is for shared sources and discovery; Gemini's executable
 hook file is included in the generated extension, not the source root. Install
 published release assets rather than linking the repository root or a raw Git
-branch. See [Gemini integration](docs/gemini.md).
+branch. Installation asks for an optional preset setting, and the extension adds the
+**Johnny 5 Dark** and **Johnny 5 Light** themes to `/theme`.
+See [Gemini integration](docs/gemini.md).
+
+### Antigravity CLI
+
+```bash
+agy plugin install https://github.com/mitchtech/agent-johnny5
+```
+
+Antigravity CLI (`agy`) has no permission or notification hook, so it gets
+"Number five is alive!" at session start and, when enabled, the completion,
+error, and interruption cues. Approval and question alerts are not available
+there. See [Antigravity integration](docs/antigravity.md).
 
 ### Running alongside the sibling plugins
 
@@ -195,6 +212,14 @@ artwork provenance](docs/pets.md).
 | `ready_for_input` | "More input" | On for Claude idle notifications |
 | `turn_completed` | Random "Excellent" / "Pretty good" | Off |
 | `error` | Random "Malfunction" / "Error" / "Uh oh" | Off |
+| `tool_failed` | "Uh oh" when a tool call fails | Off |
+| `subagent_started` | "Hi" when a subagent starts work | Off |
+| `agent_completed` | "Excellent" when a Claude Code background session finishes | On for Claude |
+| `quota_resumed` | "Number five is alive!" when Claude Code resumes a task paused by a usage limit | On for Claude |
+| `permission_denied` | "Malfunction" when Claude Code's auto mode denies a tool call | On for Claude |
+| `task_completed` | "Pretty good" when an agent marks a task done | Off |
+| `teammate_idle` | "More input" when an agent-team teammate goes idle | Off |
+| `interrupted` | "Time's up" when you interrupt a Codex turn or cancel an Antigravity run | Off |
 | `context_compacting` | "Reassemble" | Off |
 | `session_ended` | "Time's up" | Off |
 | Easter egg | "Hey, laser lips...", "Nice software", or "Attractive" | 2% of session, prompt, ready, and completion cues |
@@ -230,8 +255,10 @@ agent-johnny5 config --effective
 
 Changes persist immediately and apply to the next hook, without restarting.
 Global mute/unmute preserves individual event preferences. The attention preset
-enables approval, question, and ready notifications while disabling session,
-prompt, completion, error, compaction, and session-end cues. The default preset
+enables approval, question, ready, background-completion, and usage-resumed
+notifications while disabling session, prompt, completion, error, tool-failure,
+subagent, compaction, permission-denied, task, teammate, interruption, and
+session-end cues. The default preset
 restores event enablement without changing your custom clips, audio directory,
 easter-egg setting, or global mute preference.
 
@@ -284,6 +311,12 @@ without writing anything.
 | `AGENT_JOHNNY5_CONFIG` | Explicit configuration file path |
 | `AGENT_JOHNNY5_AUDIO_DIR` | Overrides the audio directory |
 | `AGENT_JOHNNY5_STATE_DIR` | Overrides the local playback state directory |
+| `AGENT_JOHNNY5_DEFAULT_PRESET` | Install-time preset, below saved preferences (Gemini CLI setting) |
+
+The install-time preset (Claude Code `userConfig`, exported as
+`CLAUDE_PLUGIN_OPTION_PRESET`, or the Gemini CLI extension setting) replaces the
+built-in defaults. A preset saved with `agent-johnny5 preset` takes precedence
+over it, and `agent-johnny5 status` shows both.
 
 Configure environment variables before starting the agent. Agent Johnny 5 suppresses
 repeated events within `cooldownMs` for the same agent/session/event. A global

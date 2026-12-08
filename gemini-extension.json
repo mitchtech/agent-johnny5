@@ -1,5 +1,64 @@
 {
   "name": "agent-johnny5",
-  "version": "0.2.2",
-  "description": "Local Johnny 5 sound notifications and controls for Gemini CLI"
+  "version": "0.3.0",
+  "description": "Local Johnny 5 sound notifications and controls for Gemini CLI",
+  "settings": [
+    {
+      "name": "Preset",
+      "description": "default or attention (only cues that need you). Leave blank for default. A saved preset takes precedence.",
+      "envVar": "AGENT_JOHNNY5_DEFAULT_PRESET"
+    }
+  ],
+  "themes": [
+    {
+      "name": "Johnny 5 Dark",
+      "type": "custom",
+      "background": {
+        "primary": "#111417"
+      },
+      "text": {
+        "primary": "#ece6d9",
+        "secondary": "#a3aaae",
+        "link": "#7fb2ff",
+        "accent": "#ffb000"
+      },
+      "status": {
+        "success": "#6fd08c",
+        "warning": "#ffd166",
+        "error": "#ff5c45"
+      },
+      "border": {
+        "default": "#2a2e31"
+      },
+      "ui": {
+        "comment": "#a3aaae",
+        "symbol": "#ffd166"
+      }
+    },
+    {
+      "name": "Johnny 5 Light",
+      "type": "custom",
+      "background": {
+        "primary": "#f1ece1"
+      },
+      "text": {
+        "primary": "#1b1f23",
+        "secondary": "#555b60",
+        "link": "#2c5fae",
+        "accent": "#8f4f00"
+      },
+      "status": {
+        "success": "#2d6a2f",
+        "warning": "#c99a00",
+        "error": "#c4271d"
+      },
+      "border": {
+        "default": "#d6d0c4"
+      },
+      "ui": {
+        "comment": "#555b60",
+        "symbol": "#c99a00"
+      }
+    }
+  ]
 }

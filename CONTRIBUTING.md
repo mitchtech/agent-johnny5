@@ -26,7 +26,10 @@ not prove speaker playback or native pet rendering on every host.
 
 `scripts/johnny5.mjs` owns sound behavior; `scripts/pet.mjs` owns independent local
 pet installation. Host manifests and `hooks/{claude,codex,gemini}.json` adapt
-those components. `skills/` contains the portable control workflow. The Gemini
+those components. Antigravity CLI uses `.antigravity-plugin/plugin.json` and the
+root `hooks.json`. `themes/` holds Claude Code color themes; Gemini's themes and
+install settings live in `gemini-extension.json`. `skills/` contains the portable
+control workflow, with Codex display metadata in `agents/openai.yaml`. The Gemini
 builder creates a self-contained extension in `dist/gemini` without adding a
 root default hook file to Claude/Codex installations.
 

@@ -1,0 +1,13 @@
+{
+  "name": "Johnny 5 Dark",
+  "base": "dark",
+  "overrides": {
+    "claude": "#ffb000",
+    "permission": "#ffd166",
+    "suggestion": "#7fb2ff",
+    "success": "#6fd08c",
+    "warning": "#ffd166",
+    "error": "#ff5c45",
+    "promptBorder": "#2a2e31"
+  }
+}

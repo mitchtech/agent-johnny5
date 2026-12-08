@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const json = name => JSON.parse(readFileSync(join(root, name), 'utf8'));
 const version = json('package.json').version;
-for (const name of ['plugin.json', '.claude-plugin/plugin.json', 'gemini-extension.json']) assert.equal(json(name).version, version, `${name}: version mismatch`);
+for (const name of ['plugin.json', '.claude-plugin/plugin.json', '.antigravity-plugin/plugin.json', 'gemini-extension.json']) assert.equal(json(name).version, version, `${name}: version mismatch`);
 assert.ok(!existsSync(join(root, 'hooks', 'hooks.json')), 'The source package must not double-register default hooks');
 for (const name of readdirSync(join(root, 'skills'))) {
   const skill = readFileSync(join(root, 'skills', name, 'SKILL.md'), 'utf8');

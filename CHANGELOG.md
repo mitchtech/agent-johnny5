@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.0 - 2026-12-08
+
+Antigravity CLI support, newer Claude Code and Codex events, install-time choices, and color themes.
+
+- Add an Antigravity CLI plugin: `.antigravity-plugin/plugin.json` and a root `hooks.json` that map `SessionStart` and `Stop` (by termination reason) to the session, completion, error, and interruption cues. Install with `agy plugin install https://github.com/mitchtech/agent-johnny5`. Antigravity has no permission or notification hook, so approval and question cues are not available there. See [Antigravity integration](docs/antigravity.md).
+- Add six cues that reuse existing lines: `agent_completed` (a Claude Code background session finished), `quota_resumed` (a usage-limited task resumed), and `permission_denied` (auto mode refused a call) are on by default; `task_completed`, `teammate_idle`, and `interrupted` (Codex `Interrupt`, Antigravity cancel) are off. The attention preset keeps `agent_completed` and `quota_resumed`. Catch up with the sibling projects: `subagent_started` ("Hi", Claude Code and Codex) and `tool_failed` ("Uh oh", Claude Code), both off by default.
+- Ask for a sound preset at install time: Claude Code `userConfig` (Claude Code 2.1.271 or newer) and Gemini CLI extension settings. They replace the built-in defaults, while choices saved with `agent-johnny5 preset` still win; `status` shows both.
+- Add the **Johnny 5 Dark** and **Johnny 5 Light** color themes for Claude Code (`/theme`) and Gemini CLI.
+- Add Codex listing metadata (logo, composer icon, brand color, website) and `agents/openai.yaml` display metadata for the control skill.
+- Document why Codex `PreModelRequest`/`PostModelRequest` stay unregistered, refresh the compatibility table and validated host versions, and stop pinning an old release in the Gemini install notes.
+
 ## 0.2.2 - 2026-11-08
 
 - Update development-only Pillow to 13.0.0 to resolve decoder security advisories. Revalidate pet atlases, web exports, and generated previews; sound runtimes remain dependency-free.

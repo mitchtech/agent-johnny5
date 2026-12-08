@@ -47,5 +47,13 @@ try {
       assert.deepEqual(JSON.parse(output), {});
     }
   }
-  console.log('Installed npm package and self-contained Gemini extension verified.');
+  // Antigravity runs the root hooks.json commands from the plugin root.
+  const agyEnv = { ...process.env, AGENT_JOHNNY5_CONFIG: join(temporary, 'config.json'), AGENT_JOHNNY5_STATE_DIR: join(temporary, 'state'), AGENT_JOHNNY5_MUTE: '1' };
+  for (const [event, handlers] of Object.entries(Object.values(JSON.parse(readFileSync(join(installed, 'hooks.json'), 'utf8')))[0])) {
+    const output = run(handlers[0].command, [], { shell: true, cwd: installed, env: agyEnv, input: JSON.stringify({ hookEventName: event, conversationId: 'package-check' }) });
+    assert.deepEqual(JSON.parse(output), {});
+  }
+  assert.equal(JSON.parse(readFileSync(join(installed, '.antigravity-plugin', 'plugin.json'), 'utf8')).version, JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version);
+  for (const name of ["johnny5-dark.json", "johnny5-light.json"]) assert.ok(existsSync(join(installed, 'themes', name)));
+  console.log('Installed npm package, Antigravity hooks, and self-contained Gemini extension verified.');
 } finally { rmSync(temporary, { recursive: true, force: true }); }

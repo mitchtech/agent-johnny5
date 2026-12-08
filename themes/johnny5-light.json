@@ -1,0 +1,13 @@
+{
+  "name": "Johnny 5 Light",
+  "base": "light",
+  "overrides": {
+    "claude": "#8f4f00",
+    "permission": "#c99a00",
+    "suggestion": "#2c5fae",
+    "success": "#2d6a2f",
+    "warning": "#c99a00",
+    "error": "#c4271d",
+    "promptBorder": "#d6d0c4"
+  }
+}
